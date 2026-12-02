@@ -3,8 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI 超市極速收銀員 | 速度心算競技賽</title>
-  <!-- TensorFlow.js & Teachable Machine Image Library -->
+  <title>AI 超市極速收銀員</title>
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
   <style>
@@ -13,56 +12,53 @@
       --dark-slate: #1E293B;
       --emerald: #10B981;
       --amber: #F59E0B;
-      --card-white: #FFFFFF;
+      --white: #FFFFFF;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'PingFang HK', 'Microsoft JhengHei', system-ui, -apple-system, sans-serif;
+      font-family: 'PingFang HK', 'Microsoft JhengHei', system-ui, sans-serif;
+      user-select: none;
     }
 
     body {
       background-color: var(--bg-light);
       color: var(--dark-slate);
-      min-height: 100vh;
+      height: 100vh;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
-      padding: 16px;
+      padding: 16px 20px;
+      gap: 16px;
     }
 
     .num {
       font-variant-numeric: tabular-nums;
-      font-weight: 800;
+      font-weight: 900;
     }
 
-    /* 頂部狀態列 */
+    /* 頂部極簡狀態列 */
     header {
-      max-width: 1080px;
-      width: 100%;
-      margin: 0 auto 16px;
       background: var(--dark-slate);
-      color: var(--card-white);
-      padding: 14px 24px;
-      border-radius: 16px;
+      color: var(--white);
+      padding: 12px 24px;
+      border-radius: 20px;
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      box-shadow: 0 8px 20px rgba(30, 41, 59, 0.12);
+      box-shadow: 0 8px 20px rgba(30, 41, 59, 0.14);
+      flex-shrink: 0;
     }
 
     .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 1.25rem;
-      font-weight: 800;
+      font-size: 1.8rem;
+      font-weight: 900;
+      letter-spacing: 1px;
     }
 
-    .hud-stats {
+    .hud-right {
       display: flex;
       align-items: center;
       gap: 20px;
@@ -70,141 +66,100 @@
 
     .stat-pill {
       background: rgba(255, 255, 255, 0.1);
-      padding: 8px 16px;
-      border-radius: 12px;
+      padding: 8px 22px;
+      border-radius: 14px;
       display: flex;
-      align-items: center;
-      gap: 8px;
+      align-items: baseline;
+      gap: 12px;
     }
 
     .stat-label {
-      font-size: 0.85rem;
+      font-size: 1.15rem;
+      font-weight: 700;
       opacity: 0.85;
     }
 
     .stat-value {
-      font-size: 1.5rem;
+      font-size: 2.2rem;
       color: var(--amber);
     }
 
     .timer-urgent {
-      animation: pulseUrgent 0.5s infinite alternate;
+      color: var(--amber);
+      animation: pulseUrgent 0.45s infinite alternate;
     }
 
-    /* 模型連結與難度設定列 */
-    .config-bar {
-      max-width: 1080px;
-      width: 100%;
-      margin: 0 auto 16px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
-      background: var(--card-white);
-      padding: 10px 16px;
-      border-radius: 12px;
-      border: 2px solid #E2E8F0;
-    }
-
-    .tm-input-group {
-      display: flex;
-      flex: 1;
-      min-width: 280px;
-      gap: 8px;
-    }
-
-    .tm-input-group input {
-      flex: 1;
-      padding: 8px 12px;
-      border: 2px solid #CBD5E1;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-
-    .tm-input-group input:focus {
-      border-color: var(--emerald);
-    }
-
-    .btn {
-      cursor: pointer;
+    /* 頂部唯一 ▶️ 開始掣 */
+    .play-btn {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
       border: none;
-      border-radius: 10px;
-      padding: 10px 18px;
-      font-weight: 700;
-      font-size: 0.95rem;
-      transition: transform 0.15s ease, filter 0.15s ease;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .btn:active {
-      transform: scale(0.96);
-    }
-
-    .btn-primary {
       background: var(--emerald);
-      color: white;
+      color: var(--white);
+      font-size: 2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4);
+      transition: transform 0.15s ease, background-color 0.2s;
     }
 
-    .btn-dark {
-      background: var(--dark-slate);
-      color: white;
+    .play-btn:hover {
+      transform: scale(1.06);
     }
 
-    .btn-amber {
-      background: var(--amber);
-      color: var(--dark-slate);
+    .play-btn:active {
+      transform: scale(0.94);
     }
 
-    /* 主遊戲雙欄區 */
+    /* 主畫面：嚴格左右 50% : 50% 分割 */
     main {
-      max-width: 1080px;
-      width: 100%;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: 1.1fr 0.9fr;
-      gap: 20px;
       flex: 1;
-    }
-
-    @media (max-width: 820px) {
-      main {
-        grid-template-columns: 1fr;
-      }
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
     }
 
     .panel {
-      background: var(--card-white);
-      border-radius: 20px;
+      background: var(--white);
+      border-radius: 24px;
       padding: 20px;
-      box-shadow: 0 6px 18px rgba(30, 41, 59, 0.06);
+      box-shadow: 0 6px 20px rgba(30, 41, 59, 0.06);
       display: flex;
       flex-direction: column;
       gap: 16px;
+      min-height: 0;
     }
 
-    /* 左欄：掃描鏡頭區 */
+    /* 左半邊 50%：特大掃描鏡頭區 */
     .scanner-box {
       position: relative;
-      width: 100%;
-      aspect-ratio: 4 / 3;
+      flex: 1;
+      min-height: 0;
       background: var(--dark-slate);
-      border-radius: 16px;
+      border-radius: 18px;
       overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
-      border: 4px solid var(--dark-slate);
+      border: 6px solid var(--dark-slate);
       transition: border-color 0.2s, box-shadow 0.2s;
     }
 
     .scanner-box.scan-flash {
       border-color: var(--emerald);
-      box-shadow: 0 0 0 8px rgba(16, 185, 129, 0.3);
+      box-shadow: 0 0 0 10px rgba(16, 185, 129, 0.35);
+    }
+
+    #webcam-container {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     #webcam-container canvas {
@@ -214,19 +169,21 @@
       display: block;
     }
 
-    .placeholder-msg {
-      color: rgba(255, 255, 255, 0.75);
+    .cam-status-msg {
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 1.4rem;
+      font-weight: 700;
       text-align: center;
-      padding: 24px;
+      padding: 32px;
       line-height: 1.6;
     }
 
-    /* 紅外線取景框與掃描線動畫 */
+    /* 紅外線掃描框 */
     .reticle {
       position: absolute;
-      inset: 14%;
-      border: 2px dashed rgba(255, 255, 255, 0.45);
-      border-radius: 16px;
+      inset: 10%;
+      border: 3px dashed rgba(255, 255, 255, 0.5);
+      border-radius: 20px;
       pointer-events: none;
       overflow: hidden;
     }
@@ -235,208 +192,220 @@
       position: absolute;
       left: 0;
       right: 0;
-      height: 3px;
+      height: 4px;
       background: var(--emerald);
-      box-shadow: 0 0 12px var(--emerald);
+      box-shadow: 0 0 16px var(--emerald);
       animation: laserMove 2.2s ease-in-out infinite;
-      opacity: 0.85;
     }
 
-    /* 鎖定進度條 */
+    .detected-badge {
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(30, 41, 59, 0.9);
+      color: var(--white);
+      padding: 10px 24px;
+      border-radius: 999px;
+      font-size: 1.35rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
     .hold-progress-wrap {
       position: absolute;
-      bottom: 14px;
-      left: 14%;
-      right: 14%;
+      bottom: 18px;
+      left: 12%;
+      right: 12%;
       background: rgba(30, 41, 59, 0.85);
       border-radius: 999px;
-      padding: 4px;
-      backdrop-filter: blur(4px);
+      padding: 5px;
     }
 
     .hold-progress-bar {
-      height: 10px;
+      height: 16px;
       width: 0%;
       background: var(--emerald);
       border-radius: 999px;
       transition: width 0.08s linear;
     }
 
-    .detected-badge {
-      position: absolute;
-      top: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(30, 41, 59, 0.88);
-      color: white;
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    /* 價目表與模擬按鈕 */
-    .price-menu {
+    /* 底部大字價目牌 */
+    .price-strip {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
+      gap: 12px;
+      flex-shrink: 0;
     }
 
-    .fruit-btn {
+    .fruit-tag {
       background: var(--bg-light);
-      border: 2px solid #E2E8F0;
-      border-radius: 12px;
-      padding: 10px 6px;
+      border: 3px solid #E2E8F0;
+      border-radius: 16px;
+      padding: 10px 8px;
       cursor: pointer;
-      text-align: center;
-      transition: transform 0.15s, border-color 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 1.35rem;
+      font-weight: 800;
+      transition: transform 0.12s, border-color 0.15s;
     }
 
-    .fruit-btn:hover {
+    .fruit-tag:hover {
       border-color: var(--emerald);
-      transform: translateY(-2px);
     }
 
-    .fruit-btn:active {
+    .fruit-tag:active {
       transform: scale(0.95);
     }
 
-    .fruit-emoji {
-      font-size: 1.6rem;
-      display: block;
-    }
-
-    .fruit-name {
-      font-size: 0.8rem;
-      font-weight: 700;
-      display: block;
-      margin-top: 2px;
-    }
-
-    .fruit-price {
-      font-size: 0.9rem;
+    .fruit-tag .price {
       color: var(--emerald);
-      font-weight: 800;
     }
 
-    .fruit-btn.minus .fruit-price {
+    .fruit-tag.minus .price {
       color: var(--amber);
     }
 
-    /* 右欄：收銀機螢幕 */
+    /* 右半邊 50%：特大 POS 總額與明細單 */
     .pos-screen {
       background: var(--dark-slate);
-      color: white;
-      border-radius: 16px;
-      padding: 20px;
+      color: var(--white);
+      border-radius: 20px;
+      padding: 22px 28px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      transition: transform 0.2s;
+      flex-shrink: 0;
     }
 
     .pos-screen.pop {
-      animation: popScale 0.25s ease-out;
+      animation: popScale 0.22s ease-out;
     }
 
     .pos-screen.over-budget {
-      outline: 4px solid var(--amber);
+      outline: 6px solid var(--amber);
       animation: shake 0.35s ease-in-out;
     }
 
-    .current-total-label {
-      font-size: 0.9rem;
-      opacity: 0.8;
+    .pos-label {
+      font-size: 1.25rem;
+      font-weight: 700;
+      opacity: 0.85;
+      margin-bottom: 4px;
     }
 
-    .current-total-val {
-      font-size: 3rem;
+    .total-val {
+      font-size: 4.2rem;
       color: var(--emerald);
-      line-height: 1.1;
+      line-height: 1;
     }
 
-    .pos-screen.over-budget .current-total-val {
+    .pos-screen.over-budget .total-val {
       color: var(--amber);
     }
 
+    /* 點擊可切換心算隱藏模式 */
     .diff-box {
       text-align: right;
-      background: rgba(255, 255, 255, 0.08);
-      padding: 10px 14px;
-      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 14px 22px;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .diff-box:hover {
+      background: rgba(255, 255, 255, 0.16);
     }
 
     .diff-val {
-      font-size: 1.4rem;
+      font-size: 2.6rem;
       color: var(--amber);
+      line-height: 1.1;
     }
 
-    /* 動態收銀單 */
+    /* 特大字體收銀機明細單 */
     .receipt-box {
       flex: 1;
+      min-height: 0;
       background: var(--bg-light);
-      border-radius: 14px;
-      padding: 14px;
+      border-radius: 18px;
+      padding: 20px 24px;
       display: flex;
       flex-direction: column;
-      min-height: 200px;
-      max-height: 260px;
     }
 
     .receipt-header {
-      font-size: 0.85rem;
-      font-weight: 700;
-      padding-bottom: 8px;
-      border-bottom: 2px dashed #CBD5E1;
+      font-size: 1.4rem;
+      font-weight: 800;
+      padding-bottom: 14px;
+      border-bottom: 3px dashed #CBD5E1;
       display: flex;
       justify-content: space-between;
+      flex-shrink: 0;
     }
 
     .receipt-list {
       list-style: none;
       overflow-y: auto;
       flex: 1;
-      padding-top: 8px;
+      padding-top: 14px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 12px;
     }
 
-    .receipt-item {
-      background: white;
-      padding: 8px 12px;
-      border-radius: 8px;
+    .receipt-row {
+      background: var(--white);
+      padding: 16px 22px;
+      border-radius: 14px;
       display: flex;
-      justify-content: space-between;
-      font-weight: 700;
-      font-size: 0.95rem;
-      animation: slideUp 0.22s ease-out;
+      align-items: center;
+      font-size: 1.85rem;
+      font-weight: 800;
+      box-shadow: 0 2px 8px rgba(30, 41, 59, 0.04);
+      animation: slideIn 0.2s ease-out;
     }
 
-    .game-controls {
-      display: flex;
-      gap: 10px;
+    .receipt-row.bump {
+      animation: rowBump 0.3s ease-out;
     }
 
-    .game-controls .btn {
+    .row-name {
+      white-space: nowrap;
+    }
+
+    .row-qty {
+      margin-left: 12px;
+      color: var(--emerald);
+      font-weight: 900;
+    }
+
+    .row-dots {
       flex: 1;
-      justify-content: center;
-      padding: 14px;
-      font-size: 1.05rem;
+      border-bottom: 3px dotted #CBD5E1;
+      margin: 0 18px;
+      height: 6px;
     }
 
-    /* 過關 / 結算彈窗 */
+    .row-subtotal {
+      font-size: 2rem;
+      color: var(--dark-slate);
+    }
+
+    /* 過關彈窗 */
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(30, 41, 59, 0.75);
+      background: rgba(30, 41, 59, 0.8);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 20px;
       z-index: 50;
-      backdrop-filter: blur(4px);
+      backdrop-filter: blur(6px);
     }
 
     .modal-overlay.show {
@@ -444,26 +413,44 @@
     }
 
     .modal-card {
-      background: white;
-      max-width: 400px;
-      width: 100%;
-      border-radius: 24px;
-      padding: 28px;
+      background: var(--white);
+      max-width: 520px;
+      width: 90%;
+      border-radius: 28px;
+      padding: 40px;
       text-align: center;
       animation: popScale 0.3s ease-out;
     }
 
+    .modal-emoji {
+      font-size: 4.5rem;
+      margin-bottom: 12px;
+    }
+
     .modal-title {
-      font-size: 1.75rem;
-      margin-bottom: 8px;
+      font-size: 2.5rem;
+      font-weight: 900;
+      margin-bottom: 14px;
     }
 
     .modal-desc {
-      margin-bottom: 20px;
+      font-size: 1.5rem;
       line-height: 1.6;
+      margin-bottom: 28px;
     }
 
-    /* 動畫 Keyframes */
+    .modal-btn {
+      background: var(--emerald);
+      color: var(--white);
+      border: none;
+      border-radius: 16px;
+      padding: 18px 36px;
+      font-size: 1.6rem;
+      font-weight: 900;
+      cursor: pointer;
+      width: 100%;
+    }
+
     @keyframes laserMove {
       0%, 100% { top: 8%; }
       50% { top: 90%; }
@@ -471,19 +458,25 @@
 
     @keyframes popScale {
       0% { transform: scale(0.95); }
-      50% { transform: scale(1.04); }
+      50% { transform: scale(1.03); }
       100% { transform: scale(1); }
     }
 
-    @keyframes slideUp {
+    @keyframes slideIn {
       from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
+    @keyframes rowBump {
+      0% { transform: scale(1); background-color: #D1FAE5; }
+      50% { transform: scale(1.03); background-color: #A7F3D0; }
+      100% { transform: scale(1); background-color: var(--white); }
+    }
+
     @keyframes shake {
       0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-6px); }
-      75% { transform: translateX(6px); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
     }
 
     @keyframes pulseUrgent {
@@ -494,91 +487,57 @@
 </head>
 <body>
 
-  <!-- 頂部狀態列 -->
+  <!-- 頂部極簡狀態列（只保留目標、60秒倒數、▶️ 掣） -->
   <header>
     <div class="brand">🛒 AI 超市極速收銀員</div>
-    <div class="hud-stats">
+    <div class="hud-right">
       <div class="stat-pill">
-        <span class="stat-label">指定目標</span>
+        <span class="stat-label">目標</span>
         <span class="stat-value num" id="target-display">$50</span>
       </div>
       <div class="stat-pill">
-        <span class="stat-label">剩餘時間</span>
-        <span class="stat-value num" id="timer-display">30.0s</span>
+        <span class="stat-label">限時</span>
+        <span class="stat-value num" id="timer-display">60s</span>
       </div>
+      <button class="play-btn" id="play-btn" onclick="startGame()" title="開始新局">▶️</button>
     </div>
   </header>
 
-  <!-- Teachable Machine 設定與心算開關 -->
-  <section class="config-bar">
-    <div class="tm-input-group">
-      <input type="text" id="tm-url" placeholder="貼上 Teachable Machine 模型網址 (如 https://teachablemachine.withgoogle.com/models/xxxx/)" />
-      <button class="btn btn-dark" id="load-cam-btn" onclick="initTeachableMachine()">📷 啟動 AI 鏡頭</button>
-    </div>
-    <label style="display:flex; align-items:center; gap:6px; font-weight:700; font-size:0.9rem; cursor:pointer;">
-      <input type="checkbox" id="mental-math-toggle" onchange="updateDisplay()" />
-      🧠 進階心算模式（隱藏尚欠金額）
-    </label>
-  </section>
-
-  <!-- 主畫面 -->
+  <!-- 左右 50% : 50% 主畫面 -->
   <main>
-    <!-- 左欄：掃描器與價目表 -->
+    <!-- 左邊 50%：實物投影機掃描區 -->
     <section class="panel">
       <div class="scanner-box" id="scanner-box">
         <div id="webcam-container">
-          <div class="placeholder-msg" id="cam-placeholder">
-            <strong>尚未連接 AI 鏡頭</strong><br />
-            可於上方貼上模型網址啟動鏡頭，<br />或直接點擊下方生果卡進行「極速模擬測試」！
-          </div>
+          <div class="cam-status-msg" id="cam-msg">正在連接實物投影機...</div>
         </div>
         <div class="reticle">
           <div class="laser-line"></div>
         </div>
-        <div class="detected-badge" id="detected-label">等待開始營業...</div>
+        <div class="detected-badge" id="detected-label">撳右上角 ▶️ 開始收銀</div>
         <div class="hold-progress-wrap">
           <div class="hold-progress-bar" id="hold-bar"></div>
         </div>
       </div>
 
-      <div style="font-size:0.85rem; font-weight:700; display:flex; justify-content:space-between;">
-        <span>📋 今日生果價目表（點擊亦可模擬「嗶」貨）</span>
-        <span>對準鏡頭 0.6 秒自動入帳</span>
-      </div>
-
-      <div class="price-menu">
-        <button class="fruit-btn" onclick="manualScan('蘋果')">
-          <span class="fruit-emoji">🍎</span>
-          <span class="fruit-name">蘋果</span>
-          <span class="fruit-price num">+$10</span>
-        </button>
-        <button class="fruit-btn" onclick="manualScan('橘子')">
-          <span class="fruit-emoji">🍊</span>
-          <span class="fruit-name">橘子</span>
-          <span class="fruit-price num">+$8</span>
-        </button>
-        <button class="fruit-btn" onclick="manualScan('香蕉')">
-          <span class="fruit-emoji">🍌</span>
-          <span class="fruit-name">香蕉</span>
-          <span class="fruit-price num">+$5</span>
-        </button>
-        <button class="fruit-btn minus" onclick="manualScan('退貨卡')">
-          <span class="fruit-emoji">🎫</span>
-          <span class="fruit-name">退貨減數卡</span>
-          <span class="fruit-price num">-$5</span>
-        </button>
+      <!-- 大字清晰價目牌（未駁鏡頭時亦可直接點擊測試） -->
+      <div class="price-strip">
+        <button class="fruit-tag" onclick="manualScan('蘋果')">🍎 蘋果 <span class="price num">$10</span></button>
+        <button class="fruit-tag" onclick="manualScan('橘子')">🍊 橘子 <span class="price num">$8</span></button>
+        <button class="fruit-tag" onclick="manualScan('香蕉')">🍌 香蕉 <span class="price num">$5</span></button>
+        <button class="fruit-tag minus" onclick="manualScan('退貨卡')">🎫 退貨 <span class="price num">-$5</span></button>
       </div>
     </section>
 
-    <!-- 右欄：POS 收銀機與單據 -->
+    <!-- 右邊 50%：特大收銀機與合併數量單據 -->
     <section class="panel">
       <div class="pos-screen" id="pos-screen">
         <div>
-          <div class="current-total-label">目前結帳總額</div>
-          <div class="current-total-val num" id="total-display">$0</div>
+          <div class="pos-label">目前總額</div>
+          <div class="total-val num" id="total-display">$0</div>
         </div>
-        <div class="diff-box">
-          <div class="current-total-label" id="diff-label">距離目標尚欠</div>
+        <div class="diff-box" onclick="toggleMentalMath()" title="點擊切換：顯示或隱藏尚欠金額">
+          <div class="pos-label" id="diff-label">尚欠金額</div>
           <div class="diff-val num" id="diff-display">$50</div>
         </div>
       </div>
@@ -586,59 +545,69 @@
       <div class="receipt-box">
         <div class="receipt-header">
           <span>🧾 收銀機明細單</span>
-          <span id="item-count">共 0 件</span>
+          <span class="num" id="item-count">共 0 件</span>
         </div>
         <ul class="receipt-list" id="receipt-list"></ul>
-      </div>
-
-      <div class="game-controls">
-        <button class="btn btn-primary" id="start-btn" onclick="startGame()">▶️ 開始 30 秒極速收銀！</button>
       </div>
     </section>
   </main>
 
-  <!-- 過關 / 結算視窗 -->
+  <!-- 過關結算彈窗 -->
   <div class="modal-overlay" id="result-modal">
     <div class="modal-card">
-      <div style="font-size:3rem; margin-bottom:8px;" id="modal-emoji">🏆</div>
-      <h2 class="modal-title" id="modal-title">極速收銀成功！</h2>
+      <div class="modal-emoji" id="modal-emoji">🏆</div>
+      <div class="modal-title" id="modal-title">極速結帳成功！</div>
       <p class="modal-desc" id="modal-desc"></p>
-      <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="startGame()">🔄 挑戰下一位客人（隨機新目標）</button>
+      <button class="modal-btn" onclick="startGame()">▶️ 下一位客人</button>
     </div>
   </div>
 
   <script>
-    // 商品設定（支援中文或英文 Class 名稱對應）
+    // =========================================================================
+    // ★ 老師設定區：將你嘅 Teachable Machine 模型網址貼喺下面雙引號入面即可！
+    // =========================================================================
+    const MODEL_URL = "https://teachablemachine.withgoogle.com/models/YOUR_MODEL_ID/";
+
+    // 實物投影機擺喺枱面由上往下影，建議設為 false（唔鏡像翻轉，左右方向最真實）
+    const FLIP_CAMERA = false;
+    const GAME_SECONDS = 60;          // 遊戲時間：60 秒 (1 分鐘)
+    const HOLD_REQUIRED_MS = 600;     // 對準鏡頭 0.6 秒「嗶」一聲入帳
+    const COOLDOWN_MS = 1200;         // 入帳後冷卻 1.2 秒防連掃
+    // =========================================================================
+
+    // 商品價格設定（支援中英文 Class 名稱）
     const CATALOG = {
-      '蘋果': { name: '🍎 蘋果', price: 10 },
-      'apple': { name: '🍎 蘋果', price: 10 },
-      '橘子': { name: '🍊 橘子', price: 8 },
-      'orange': { name: '🍊 橘子', price: 8 },
-      '香蕉': { name: '🍌 香蕉', price: 5 },
-      'banana': { name: '🍌 香蕉', price: 5 },
-      '退貨卡': { name: '🎫 退貨減數', price: -5 },
-      'minus': { name: '🎫 退貨減數', price: -5 }
+      '蘋果': { id: 'apple', name: '🍎 蘋果', price: 10 },
+      'apple': { id: 'apple', name: '🍎 蘋果', price: 10 },
+      '橘子': { id: 'orange', name: '🍊 橘子', price: 8 },
+      'orange': { id: 'orange', name: '🍊 橘子', price: 8 },
+      '香蕉': { id: 'banana', name: '🍌 香蕉', price: 5 },
+      'banana': { id: 'banana', name: '🍌 香蕉', price: 5 },
+      '退貨卡': { id: 'minus', name: '🎫 退貨扣減', price: -5 },
+      'minus': { id: 'minus', name: '🎫 退貨扣減', price: -5 }
     };
 
-    // 遊戲狀態
+    const TARGET_POOL = [38, 43, 46, 50, 54, 58, 63, 68];
+
     let targetAmount = 50;
     let currentTotal = 0;
-    let itemCount = 0;
-    let timeLeft = 30.0;
+    let totalItemsCount = 0;
+    let cart = {}; // 儲存合併數量：{ apple: { name, price, qty } }
+    let timeLeft = GAME_SECONDS;
     let isPlaying = false;
+    let hideMathHint = false;
+    let hasPlayedOnce = false;
     let timerInterval = null;
 
-    // Teachable Machine 與防連掃變數
+    // 鏡頭與辨識狀態
     let model = null;
     let webcam = null;
     let currentHoldClass = null;
     let holdDuration = 0;
     let cooldownUntil = 0;
     let lastFrameTime = performance.now();
-    const HOLD_REQUIRED_MS = 600; // 穩定辨識 0.6 秒觸發「嗶」
-    const COOLDOWN_MS = 1200;     // 掃描後冷卻 1.2 秒防連掃
 
-    // Web Audio API 合成真實收銀機「嗶」聲（免外掛音檔）
+    // 內置合成收銀機「嗶」音效
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     function playBeep(type = 'scan') {
       if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -651,14 +620,14 @@
       if (type === 'scan') {
         osc.type = 'sine';
         osc.frequency.setValueAtTime(1350, now);
-        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.setValueAtTime(0.2, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
         osc.start(now);
         osc.stop(now + 0.12);
       } else if (type === 'over') {
         osc.type = 'sawtooth';
         osc.frequency.setValueAtTime(220, now);
-        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.setValueAtTime(0.16, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
         osc.start(now);
         osc.stop(now + 0.25);
@@ -666,41 +635,49 @@
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(880, now);
         osc.frequency.setValueAtTime(1320, now + 0.12);
-        gain.gain.setValueAtTime(0.2, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+        gain.gain.setValueAtTime(0.24, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
         osc.start(now);
-        osc.stop(now + 0.4);
+        osc.stop(now + 0.45);
       }
     }
 
-    // 隨機產生可湊到嘅目標金額（如 $38, $45, $50, $56）
-    const TARGET_POOL = [36, 41, 45, 50, 53, 58, 64];
+    function toggleMentalMath() {
+      hideMathHint = !hideMathHint;
+      updateDisplay();
+    }
 
     function startGame() {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
       document.getElementById('result-modal').classList.remove('show');
-      // 第一次固定 $50，之後隨機抽考心算
-      if (itemCount > 0) {
+
+      if (hasPlayedOnce) {
         targetAmount = TARGET_POOL[Math.floor(Math.random() * TARGET_POOL.length)];
       }
+      hasPlayedOnce = true;
+
       currentTotal = 0;
-      itemCount = 0;
-      timeLeft = 30.0;
+      totalItemsCount = 0;
+      cart = {};
+      timeLeft = GAME_SECONDS;
       isPlaying = true;
 
       document.getElementById('receipt-list').innerHTML = '';
-      document.getElementById('detected-label').textContent = '請將生果對準紅外線框！';
-      document.getElementById('timer-display').classList.remove('timer-urgent');
+      document.getElementById('detected-label').textContent = '請將生果放喺鏡頭下「嗶」一下！';
+      const timerEl = document.getElementById('timer-display');
+      timerEl.textContent = `${GAME_SECONDS}s`;
+      timerEl.classList.remove('timer-urgent');
+
       updateDisplay();
 
       clearInterval(timerInterval);
       const startTime = performance.now();
       timerInterval = setInterval(() => {
         const elapsed = (performance.now() - startTime) / 1000;
-        timeLeft = Math.max(0, 30.0 - elapsed);
-        const timerEl = document.getElementById('timer-display');
-        timerEl.textContent = timeLeft.toFixed(1) + 's';
+        timeLeft = Math.max(0, GAME_SECONDS - elapsed);
+        timerEl.textContent = `${Math.ceil(timeLeft)}s`;
 
-        if (timeLeft <= 5.0) {
+        if (timeLeft <= 10) {
           timerEl.classList.add('timer-urgent');
         }
         if (timeLeft <= 0) {
@@ -710,37 +687,30 @@
     }
 
     function manualScan(key) {
-      if (!isPlaying) {
-        startGame();
-      }
+      if (!isPlaying) startGame();
       processItem(key);
     }
 
     function processItem(rawClass) {
-      const key = rawClass.trim().toLowerCase();
-      const item = CATALOG[rawClass.trim()] || CATALOG[key];
+      const cleanKey = rawClass.trim();
+      const item = CATALOG[cleanKey] || CATALOG[cleanKey.toLowerCase()];
       if (!item || !isPlaying) return;
 
-      currentTotal = Math.max(0, currentTotal + item.price);
-      itemCount++;
+      // 防止總額為 $0 時誤掃退貨卡導致負數
+      if (item.price < 0 && currentTotal + item.price < 0) return;
 
-      // 視覺閃光回饋
-      const scannerBox = document.getElementById('scanner-box');
-      const posScreen = document.getElementById('pos-screen');
-      scannerBox.classList.add('scan-flash');
-      posScreen.classList.remove('pop');
-      void posScreen.offsetWidth;
-      posScreen.classList.add('pop');
-      setTimeout(() => scannerBox.classList.remove('scan-flash'), 250);
+      currentTotal += item.price;
+      totalItemsCount++;
 
-      // 新增收銀單明細
-      const li = document.createElement('li');
-      li.className = 'receipt-item';
-      const sign = item.price > 0 ? '+' : '';
-      li.innerHTML = `<span>${item.name}</span><span class="num">${sign}$${item.price}</span>`;
-      const list = document.getElementById('receipt-list');
-      list.prepend(li);
+      // 更新合併數量購物車
+      if (!cart[item.id]) {
+        cart[item.id] = { name: item.name, price: item.price, qty: 1 };
+      } else {
+        cart[item.id].qty += 1;
+      }
 
+      renderReceipt(item.id);
+      triggerVisualFlash();
       updateDisplay();
 
       if (currentTotal === targetAmount) {
@@ -753,57 +723,93 @@
       }
     }
 
+    function renderReceipt(updatedId) {
+      const list = document.getElementById('receipt-list');
+      let existingRow = document.getElementById(`row-${updatedId}`);
+      const entry = cart[updatedId];
+      const subtotal = entry.price * entry.qty;
+      const subtotalText = subtotal >= 0 ? `$${subtotal}` : `-$${Math.abs(subtotal)}`;
+
+      if (existingRow) {
+        // 已存在同款生果：直接更新「× 數量」與小計，並觸發彈跳發光動畫
+        existingRow.querySelector('.row-qty').textContent = `× ${entry.qty}`;
+        existingRow.querySelector('.row-subtotal').textContent = subtotalText;
+        existingRow.classList.remove('bump');
+        void existingRow.offsetWidth;
+        existingRow.classList.add('bump');
+      } else {
+        // 新掃描生果：建立大字體明細行
+        const li = document.createElement('li');
+        li.className = 'receipt-row';
+        li.id = `row-${updatedId}`;
+        li.innerHTML = `
+          <span class="row-name">${entry.name}</span>
+          <span class="row-qty num">× ${entry.qty}</span>
+          <span class="row-dots"></span>
+          <span class="row-subtotal num">${subtotalText}</span>
+        `;
+        list.prepend(li);
+      }
+    }
+
+    function triggerVisualFlash() {
+      const scannerBox = document.getElementById('scanner-box');
+      const posScreen = document.getElementById('pos-screen');
+      scannerBox.classList.add('scan-flash');
+      posScreen.classList.remove('pop');
+      void posScreen.offsetWidth;
+      posScreen.classList.add('pop');
+      setTimeout(() => scannerBox.classList.remove('scan-flash'), 240);
+    }
+
     function updateDisplay() {
       document.getElementById('target-display').textContent = `$${targetAmount}`;
       document.getElementById('total-display').textContent = `$${currentTotal}`;
-      document.getElementById('item-count').textContent = `共 ${itemCount} 件`;
+      document.getElementById('item-count').textContent = `共 ${totalItemsCount} 件`;
 
       const posScreen = document.getElementById('pos-screen');
       const diffLabel = document.getElementById('diff-label');
       const diffDisplay = document.getElementById('diff-display');
-      const hideMath = document.getElementById('mental-math-toggle').checked;
-
       const diff = targetAmount - currentTotal;
+
       if (diff < 0) {
         posScreen.classList.add('over-budget');
-        diffLabel.textContent = '爆煲超額！請用退貨卡';
-        diffDisplay.textContent = hideMath ? '超額 !' : `+$${Math.abs(diff)}`;
+        diffLabel.textContent = '超額爆煲！';
+        diffDisplay.textContent = hideMathHint ? '超額 !' : `+$${Math.abs(diff)}`;
       } else {
         posScreen.classList.remove('over-budget');
-        diffLabel.textContent = '距離目標尚欠';
-        diffDisplay.textContent = hideMath ? '$??' : `$${diff}`;
+        diffLabel.textContent = '尚欠金額';
+        diffDisplay.textContent = hideMathHint ? '$??' : `$${diff}`;
       }
     }
 
     function endGame(isWin) {
       isPlaying = false;
       clearInterval(timerInterval);
-      const usedTime = (30.0 - timeLeft).toFixed(1);
+      const usedTime = (GAME_SECONDS - timeLeft).toFixed(1);
 
       document.getElementById('modal-emoji').textContent = isWin ? '🏆' : '⏰';
-      document.getElementById('modal-title').textContent = isWin ? '極速結帳過關！' : '時間到！差少少咋！';
+      document.getElementById('modal-title').textContent = isWin ? '極速收銀過關！' : '1 分鐘時間到！';
       document.getElementById('modal-desc').innerHTML = isWin
-        ? `你只用咗 <strong>${usedTime} 秒</strong> 就精準湊齊 <strong>$${targetAmount}</strong>！<br/>手眼協調同心算速度都係店長級！`
-        : `今次收銀總額係 <strong>$${currentTotal}</strong>（目標 <strong>$${targetAmount}</strong>）。<br/>再試一局挑戰湊啱數啦！`;
+        ? `只用咗 <strong>${usedTime} 秒</strong> 就精準湊齊 <strong>$${targetAmount}</strong>！`
+        : `目前總額 <strong>$${currentTotal}</strong>（目標 <strong>$${targetAmount}</strong>），再挑戰一次！`;
       document.getElementById('result-modal').classList.add('show');
     }
 
-    // 載入 Teachable Machine Image Model
-    async function initTeachableMachine() {
-      let baseUrl = document.getElementById('tm-url').value.trim();
-      if (!baseUrl) {
-        alert('請先貼上你嘅 Teachable Machine 模型網址！');
+    // 開啟網頁自動載入 Teachable Machine 模型與實物投影機
+    async function autoInitCamera() {
+      const msgEl = document.getElementById('cam-msg');
+      if (!MODEL_URL || MODEL_URL.includes('YOUR_MODEL_ID')) {
+        msgEl.innerHTML = '請喺 HTML 底部將 <strong>MODEL_URL</strong><br/>換成你嘅 Teachable Machine 網址<br/><br/>（現時可撳下方生果牌直接試玩！）';
         return;
       }
-      if (!baseUrl.endsWith('/')) baseUrl += '/';
 
-      const btn = document.getElementById('load-cam-btn');
-      btn.textContent = '⏳ 載入模型中...';
-      btn.disabled = true;
+      let baseUrl = MODEL_URL.trim();
+      if (!baseUrl.endsWith('/')) baseUrl += '/';
 
       try {
         model = await tmImage.load(baseUrl + 'model.json', baseUrl + 'metadata.json');
-        webcam = new tmImage.Webcam(400, 300, true); // 鏡像翻轉方便小朋友對位
+        webcam = new tmImage.Webcam(640, 480, FLIP_CAMERA);
         await webcam.setup();
         await webcam.play();
 
@@ -811,21 +817,17 @@
         container.innerHTML = '';
         container.appendChild(webcam.canvas);
 
-        btn.textContent = '✅ 鏡頭運作中';
         lastFrameTime = performance.now();
         window.requestAnimationFrame(loopPrediction);
       } catch (err) {
         console.error(err);
-        alert('載入失敗！請確認模型網址正確，並允許瀏覽器開啟相機權限。');
-        btn.textContent = '📷 啟動 AI 鏡頭';
-        btn.disabled = false;
+        msgEl.innerHTML = '⚠️ 無法開啟鏡頭或模型網址有誤<br/>請確認瀏覽器已允許相機權限';
       }
     }
 
     async function loopPrediction(now) {
       const dt = now - lastFrameTime;
       lastFrameTime = now;
-
       webcam.update();
       await predictFrame(now, dt);
       window.requestAnimationFrame(loopPrediction);
@@ -836,13 +838,12 @@
       const holdBar = document.getElementById('hold-bar');
 
       if (now < cooldownUntil) {
-        badge.textContent = '✅ 已嗶！請換下一件生果...';
+        badge.textContent = '✅ 已入帳！請換下一件...';
         holdBar.style.width = '0%';
         return;
       }
 
       const predictions = await model.predict(webcam.canvas);
-      // 搵信心度最高嘅 Class
       let best = predictions[0];
       for (let p of predictions) {
         if (p.probability > best.probability) best = p;
@@ -873,10 +874,12 @@
         holdDuration = 0;
         holdBar.style.width = '0%';
         if (isPlaying) {
-          badge.textContent = '請將生果對準紅外線框！';
+          badge.textContent = '請將生果放喺鏡頭下！';
         }
       }
     }
+
+    window.addEventListener('DOMContentLoaded', autoInitCamera);
   </script>
 </body>
 </html>
