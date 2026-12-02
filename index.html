@@ -58,12 +58,10 @@
       letter-spacing: 1px;
     }
 
-    /* 特大醒目目標金額（極簡高對比版） */
+    /* 特大醒目目標金額（保留你微調嘅極簡無底磚風格） */
     .target-hero {
       color: var(--amber);
-      background: rgba(245, 158, 11, 0.1); /* 10% 極淡琥珀色透底，低調得嚟好有層次 */
-      border: 2px solid rgba(245, 158, 11, 0.35);
-      padding: 6px 28px;
+      padding: 6px 32px;
       border-radius: 16px;
       display: flex;
       align-items: baseline;
@@ -106,21 +104,20 @@
     }
 
     .play-btn {
-      width: 56px;
-      height: 56px;
+      width: 58px;
+      height: 58px;
       border-radius: 16px;
-      /* 微玻璃質感邊框：唔搶眼，但一眼知係粒掣！ */
-      background: rgba(255, 255, 255, 0.08);
-      border: 2px solid rgba(255, 255, 255, 0.22);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.06);
       color: var(--white);
-      font-size: 1.75rem;
+      font-size: 1.8rem;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       transition: transform 0.15s ease, background-color 0.2s, border-color 0.2s;
     }
-    
+
     .play-btn:hover {
       background: var(--emerald);
       border-color: var(--emerald);
@@ -411,6 +408,57 @@
       color: var(--dark-slate);
     }
 
+    /* ★ 新增：3-2-1-GO 全屏街機起跑倒數遮罩 */
+    .countdown-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 41, 59, 0.72);
+      backdrop-filter: blur(5px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      pointer-events: all;
+    }
+
+    .countdown-overlay.show {
+      display: flex;
+    }
+
+    .countdown-target-hint {
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--white);
+      padding: 12px 32px;
+      border-radius: 999px;
+      font-size: 2rem;
+      font-weight: 900;
+      margin-bottom: 16px;
+      letter-spacing: 1px;
+    }
+
+    .countdown-target-hint span {
+      color: var(--amber);
+      font-size: 2.5rem;
+    }
+
+    .countdown-number {
+      font-size: 11rem;
+      font-weight: 900;
+      color: var(--amber);
+      line-height: 1;
+      text-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .countdown-number.go {
+      color: var(--emerald);
+      font-size: 9.5rem;
+    }
+
+    .countdown-pop {
+      animation: countdownZoom 0.85s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+    }
+
     /* 過關與 Top 3 龍虎榜彈窗 */
     .modal-overlay {
       position: fixed;
@@ -590,6 +638,13 @@
       100% { transform: scale(1); }
     }
 
+    @keyframes countdownZoom {
+      0% { opacity: 0; transform: scale(0.4); }
+      35% { opacity: 1; transform: scale(1.12); }
+      75% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0.15; transform: scale(0.92); }
+    }
+
     @keyframes slideIn {
       from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
@@ -624,7 +679,7 @@
         <span>⏱ 用時</span>
         <span class="num" id="timer-display">0.0s</span>
       </div>
-      <button class="play-btn" id="play-btn" onclick="startGame()" title="開始新局">▶️</button>
+      <button class="play-btn" id="play-btn" onclick="startGame()" title="開始 / 重新開始">▶️</button>
     </div>
   </header>
 
@@ -676,6 +731,14 @@
       </div>
     </section>
   </main>
+
+  <!-- ★ 3-2-1-GO 全屏準備倒數遮罩 -->
+  <div class="countdown-overlay" id="countdown-overlay">
+    <div class="countdown-target-hint">
+      本局目標：<span class="num" id="countdown-target-val">$50</span>
+    </div>
+    <div class="countdown-number num" id="countdown-number">3</div>
+  </div>
 
   <!-- 過關結算 + 今日最快店長龍虎榜 (Top 3) 彈窗 -->
   <div class="modal-overlay" id="result-modal">
@@ -735,9 +798,11 @@
     let elapsedSeconds = 0;
     let startTimeStamp = 0;
     let isPlaying = false;
+    let isCountingDown = false;
     let hideMathHint = false;
     let hasPlayedOnce = false;
     let timerInterval = null;
+    let countdownTimer = null;
 
     // 暫存剛破紀錄嘅分數等待輸入名字
     let pendingRecordTime = null;
@@ -751,7 +816,7 @@
     let cooldownUntil = 0;
     let lastFrameTime = performance.now();
 
-    // Web Audio API 合成音效
+    // Web Audio API 合成音效（新增街機 3-2-1 倒數與 GO 起跑聲）
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     function playBeep(type = 'scan') {
       if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -768,6 +833,22 @@
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
         osc.start(now);
         osc.stop(now + 0.12);
+      } else if (type === 'tick') {
+        // 3, 2, 1 準備低音嘟聲
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(520, now);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc.start(now);
+        osc.stop(now + 0.16);
+      } else if (type === 'go') {
+        // GO! 清脆高音起跑聲
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(1046, now);
+        gain.gain.setValueAtTime(0.28, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+        osc.start(now);
+        osc.stop(now + 0.32);
       } else if (type === 'over') {
         osc.type = 'sawtooth';
         osc.frequency.setValueAtTime(220, now);
@@ -791,8 +872,8 @@
       updateDisplay();
     }
 
-    function startGame() {
-      // 如果上一局破紀錄但未撳「登榜」就直接撳下一局，自動幫佢用預設名存檔
+    // 開始或重新開始：先重置桌面並進入 3-2-1 準備倒數
+    function startGame(firstClickItem = null) {
       if (pendingRecordTime !== null) {
         commitRecordToBoard('極速店長', pendingRecordTime);
         pendingRecordTime = null;
@@ -801,40 +882,94 @@
       if (audioCtx.state === 'suspended') audioCtx.resume();
       document.getElementById('result-modal').classList.remove('show');
 
+      // 清除舊計時器與任何進行中嘅倒數
+      clearInterval(timerInterval);
+      clearTimeout(countdownTimer);
+      isPlaying = false;
+      isCountingDown = true;
+
       if (hasPlayedOnce) {
         targetAmount = TARGET_POOL[Math.floor(Math.random() * TARGET_POOL.length)];
       }
       hasPlayedOnce = true;
 
-      // 目標金額彈跳提示動畫
+      // 重置收銀台狀態
+      currentTotal = 0;
+      totalItemsCount = 0;
+      cart = {};
+      elapsedSeconds = 0;
+      holdDuration = 0;
+      document.getElementById('hold-bar').style.width = '0%';
+      document.getElementById('receipt-list').innerHTML = '';
+      document.getElementById('timer-display').textContent = '0.0s';
+      document.getElementById('detected-label').textContent = '準備開始...睇實目標金額！';
+
+      updateDisplay();
+
+      // 啟動全屏 3 -> 2 -> 1 -> GO!
+      const overlay = document.getElementById('countdown-overlay');
+      const numEl = document.getElementById('countdown-number');
+      document.getElementById('countdown-target-val').textContent = `$${targetAmount}`;
+      overlay.classList.add('show');
+
+      const steps = ['3', '2', '1', 'GO!'];
+      let idx = 0;
+
+      function runStep() {
+        const val = steps[idx];
+        numEl.textContent = val;
+        numEl.classList.toggle('go', val === 'GO!');
+
+        // 重新觸發彈跳動畫
+        numEl.classList.remove('countdown-pop');
+        void numEl.offsetWidth;
+        numEl.classList.add('countdown-pop');
+
+        if (val === 'GO!') {
+          playBeep('go');
+          countdownTimer = setTimeout(() => {
+            overlay.classList.remove('show');
+            isCountingDown = false;
+            beginActiveGameplay(firstClickItem);
+          }, 480);
+        } else {
+          playBeep('tick');
+          idx++;
+          countdownTimer = setTimeout(runStep, 850);
+        }
+      }
+
+      runStep();
+    }
+
+    // 3-2-1 結束後正式啟動秒錶與鏡頭掃描
+    function beginActiveGameplay(firstClickItem = null) {
+      isPlaying = true;
       const targetHero = document.getElementById('target-hero');
       targetHero.classList.remove('pop');
       void targetHero.offsetWidth;
       targetHero.classList.add('pop');
 
-      currentTotal = 0;
-      totalItemsCount = 0;
-      cart = {};
-      elapsedSeconds = 0;
-      isPlaying = true;
-
-      document.getElementById('receipt-list').innerHTML = '';
       document.getElementById('detected-label').textContent = '請將生果放喺鏡頭下「嗶」一下！';
       const timerEl = document.getElementById('timer-display');
-      timerEl.textContent = '0.0s';
 
-      updateDisplay();
-
-      clearInterval(timerInterval);
       startTimeStamp = performance.now();
       timerInterval = setInterval(() => {
         elapsedSeconds = (performance.now() - startTimeStamp) / 1000;
         timerEl.textContent = `${elapsedSeconds.toFixed(1)}s`;
       }, 100);
+
+      if (firstClickItem) {
+        processItem(firstClickItem);
+      }
     }
 
     function manualScan(key) {
-      if (!isPlaying) startGame();
+      if (isCountingDown) return; // 倒數期間防止偷步連撳
+      if (!isPlaying) {
+        startGame(); // 未開局時撳生果牌會先觸發 3-2-1 起跑
+        return;
+      }
       processItem(key);
     }
 
@@ -1064,6 +1199,13 @@
     async function predictFrame(now, dt) {
       const badge = document.getElementById('detected-label');
       const holdBar = document.getElementById('hold-bar');
+
+      // 倒數緊或者未正式開波時，鎖定唔俾儲氣入帳
+      if (isCountingDown || !isPlaying) {
+        holdDuration = 0;
+        holdBar.style.width = '0%';
+        return;
+      }
 
       if (now < cooldownUntil) {
         badge.textContent = '✅ 已入帳！請換下一件...';
