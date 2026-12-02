@@ -39,71 +39,86 @@
       font-weight: 900;
     }
 
-    /* 頂部極簡狀態列 */
+    /* 頂部狀態列：左標題、中特大目標、右低調計時與開始掣 */
     header {
       background: var(--dark-slate);
       color: var(--white);
-      padding: 12px 24px;
+      padding: 10px 24px;
       border-radius: 20px;
-      display: flex;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      justify-content: space-between;
       box-shadow: 0 8px 20px rgba(30, 41, 59, 0.14);
       flex-shrink: 0;
     }
 
     .brand {
-      font-size: 1.8rem;
+      font-size: 1.65rem;
       font-weight: 900;
       letter-spacing: 1px;
     }
 
-    .hud-right {
-      display: flex;
-      align-items: center;
-      gap: 20px;
-    }
-
-    .stat-pill {
-      background: rgba(255, 255, 255, 0.1);
-      padding: 8px 22px;
-      border-radius: 14px;
+    /* 特大醒目目標金額 */
+    .target-hero {
+      background: var(--amber);
+      color: var(--dark-slate);
+      padding: 6px 32px;
+      border-radius: 16px;
       display: flex;
       align-items: baseline;
       gap: 12px;
+      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.35);
+      transition: transform 0.25s ease;
     }
 
-    .stat-label {
-      font-size: 1.15rem;
+    .target-hero.pop {
+      animation: popScale 0.35s ease-out;
+    }
+
+    .target-hero-label {
+      font-size: 1.4rem;
+      font-weight: 900;
+    }
+
+    .target-hero-val {
+      font-size: 2.9rem;
+      line-height: 1.05;
+    }
+
+    /* 右上角：低調計時器 + ▶️ 掣 */
+    .hud-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 16px;
+    }
+
+    .stopwatch-subtle {
+      color: rgba(255, 255, 255, 0.65);
+      font-size: 1.1rem;
       font-weight: 700;
-      opacity: 0.85;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.07);
+      padding: 6px 14px;
+      border-radius: 10px;
     }
 
-    .stat-value {
-      font-size: 2.2rem;
-      color: var(--amber);
-    }
-
-    .timer-urgent {
-      color: var(--amber);
-      animation: pulseUrgent 0.45s infinite alternate;
-    }
-
-    /* 頂部唯一 ▶️ 開始掣 */
     .play-btn {
-      width: 64px;
-      height: 64px;
+      width: 60px;
+      height: 60px;
       border-radius: 16px;
       border: none;
       background: var(--emerald);
       color: var(--white);
-      font-size: 2rem;
+      font-size: 1.85rem;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4);
-      transition: transform 0.15s ease, background-color 0.2s;
+      transition: transform 0.15s ease;
     }
 
     .play-btn:hover {
@@ -178,7 +193,6 @@
       line-height: 1.6;
     }
 
-    /* 紅外線掃描框 */
     .reticle {
       position: absolute;
       inset: 10%;
@@ -307,7 +321,6 @@
       color: var(--amber);
     }
 
-    /* 點擊可切換心算隱藏模式 */
     .diff-box {
       text-align: right;
       background: rgba(255, 255, 255, 0.1);
@@ -396,11 +409,11 @@
       color: var(--dark-slate);
     }
 
-    /* 過關彈窗 */
+    /* 過關與 Top 3 龍虎榜彈窗 */
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(30, 41, 59, 0.8);
+      background: rgba(30, 41, 59, 0.82);
       display: none;
       align-items: center;
       justify-content: center;
@@ -414,29 +427,137 @@
 
     .modal-card {
       background: var(--white);
-      max-width: 520px;
-      width: 90%;
+      max-width: 580px;
+      width: 92%;
       border-radius: 28px;
-      padding: 40px;
+      padding: 32px 36px;
       text-align: center;
       animation: popScale 0.3s ease-out;
-    }
-
-    .modal-emoji {
-      font-size: 4.5rem;
-      margin-bottom: 12px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
     }
 
     .modal-title {
-      font-size: 2.5rem;
+      font-size: 2.2rem;
       font-weight: 900;
-      margin-bottom: 14px;
+      margin-bottom: 6px;
     }
 
-    .modal-desc {
+    .modal-score-pill {
+      display: inline-block;
+      background: var(--dark-slate);
+      color: var(--amber);
+      padding: 8px 24px;
+      border-radius: 999px;
+      font-size: 1.6rem;
+      font-weight: 900;
+      margin-bottom: 20px;
+    }
+
+    /* 破紀錄輸入名區塊 */
+    .record-input-box {
+      background: #FEF3C7;
+      border: 3px solid var(--amber);
+      border-radius: 16px;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .record-input-box.show {
+      display: flex;
+    }
+
+    .record-input-box input {
+      flex: 1;
+      padding: 10px 14px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      border: 2px solid #CBD5E1;
+      border-radius: 10px;
+      outline: none;
+      user-select: text;
+    }
+
+    .record-input-box input:focus {
+      border-color: var(--dark-slate);
+    }
+
+    .save-name-btn {
+      background: var(--dark-slate);
+      color: var(--white);
+      border: none;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* 龍虎榜列表 */
+    .leaderboard-box {
+      background: var(--bg-light);
+      border-radius: 18px;
+      padding: 16px 20px;
+      margin-bottom: 24px;
+      text-align: left;
+    }
+
+    .leaderboard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 1.25rem;
+      font-weight: 900;
+      margin-bottom: 12px;
+      color: var(--dark-slate);
+    }
+
+    .clear-board-btn {
+      background: none;
+      border: none;
+      color: #64748B;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .leaderboard-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .leader-row {
+      background: var(--white);
+      padding: 12px 18px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 1.4rem;
+      font-weight: 800;
+      border: 2px solid transparent;
+    }
+
+    .leader-row.highlight {
+      border-color: var(--amber);
+      background: #FFFBEB;
+      animation: popScale 0.3s ease-out;
+    }
+
+    .leader-rank {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .leader-time {
+      color: var(--emerald);
       font-size: 1.5rem;
-      line-height: 1.6;
-      margin-bottom: 28px;
     }
 
     .modal-btn {
@@ -444,11 +565,16 @@
       color: var(--white);
       border: none;
       border-radius: 16px;
-      padding: 18px 36px;
-      font-size: 1.6rem;
+      padding: 16px 32px;
+      font-size: 1.55rem;
       font-weight: 900;
       cursor: pointer;
       width: 100%;
+      transition: transform 0.12s;
+    }
+
+    .modal-btn:active {
+      transform: scale(0.97);
     }
 
     @keyframes laserMove {
@@ -458,7 +584,7 @@
 
     @keyframes popScale {
       0% { transform: scale(0.95); }
-      50% { transform: scale(1.03); }
+      50% { transform: scale(1.04); }
       100% { transform: scale(1); }
     }
 
@@ -478,26 +604,23 @@
       25% { transform: translateX(-8px); }
       75% { transform: translateX(8px); }
     }
-
-    @keyframes pulseUrgent {
-      from { transform: scale(1); }
-      to { transform: scale(1.12); }
-    }
   </style>
 </head>
 <body>
 
-  <!-- 頂部極簡狀態列（只保留目標、60秒倒數、▶️ 掣） -->
+  <!-- 頂部狀態列：中間特大目標金額，右上角低調計時 + ▶️ 掣 -->
   <header>
     <div class="brand">🛒 AI 超市極速收銀員</div>
+
+    <div class="target-hero" id="target-hero">
+      <span class="target-hero-label">🎯 指定目標</span>
+      <span class="target-hero-val num" id="target-display">$50</span>
+    </div>
+
     <div class="hud-right">
-      <div class="stat-pill">
-        <span class="stat-label">目標</span>
-        <span class="stat-value num" id="target-display">$50</span>
-      </div>
-      <div class="stat-pill">
-        <span class="stat-label">限時</span>
-        <span class="stat-value num" id="timer-display">60s</span>
+      <div class="stopwatch-subtle">
+        <span>⏱ 用時</span>
+        <span class="num" id="timer-display">0.0s</span>
       </div>
       <button class="play-btn" id="play-btn" onclick="startGame()" title="開始新局">▶️</button>
     </div>
@@ -552,13 +675,29 @@
     </section>
   </main>
 
-  <!-- 過關結算彈窗 -->
+  <!-- 過關結算 + 今日最快店長龍虎榜 (Top 3) 彈窗 -->
   <div class="modal-overlay" id="result-modal">
     <div class="modal-card">
-      <div class="modal-emoji" id="modal-emoji">🏆</div>
-      <div class="modal-title" id="modal-title">極速結帳成功！</div>
-      <p class="modal-desc" id="modal-desc"></p>
-      <button class="modal-btn" onclick="startGame()">▶️ 下一位客人</button>
+      <div class="modal-title">🎉 收銀過關完成！</div>
+      <div class="modal-score-pill num" id="modal-score-pill">完成時間：12.4 秒</div>
+
+      <!-- 破 Top 3 紀錄時顯示輸入名字框 -->
+      <div class="record-input-box" id="record-input-box">
+        <span style="font-size:1.3rem; font-weight:900;">🌟 破紀錄！</span>
+        <input type="text" id="player-name-input" maxlength="10" placeholder="輸入名字 (如: 5A 小明)" onkeydown="if(event.key==='Enter') saveNewRecord()" />
+        <button class="save-name-btn" onclick="saveNewRecord()">登榜</button>
+      </div>
+
+      <!-- 今日最快店長龍虎榜 Top 3 -->
+      <div class="leaderboard-box">
+        <div class="leaderboard-header">
+          <span>🏆 今日最快店長龍虎榜 (Top 3)</span>
+          <button class="clear-board-btn" onclick="clearLeaderboard()">清除紀錄</button>
+        </div>
+        <ul class="leaderboard-list" id="leaderboard-list"></ul>
+      </div>
+
+      <button class="modal-btn" onclick="startGame()">▶️ 挑戰下一位客人</button>
     </div>
   </div>
 
@@ -568,14 +707,12 @@
     // =========================================================================
     const MODEL_URL = "https://teachablemachine.withgoogle.com/models/YOUR_MODEL_ID/";
 
-    // 實物投影機擺喺枱面由上往下影，建議設為 false（唔鏡像翻轉，左右方向最真實）
-    const FLIP_CAMERA = false;
-    const GAME_SECONDS = 60;          // 遊戲時間：60 秒 (1 分鐘)
+    const FLIP_CAMERA = false;        // 實物投影機建議設為 false（不鏡像翻轉）
     const HOLD_REQUIRED_MS = 600;     // 對準鏡頭 0.6 秒「嗶」一聲入帳
     const COOLDOWN_MS = 1200;         // 入帳後冷卻 1.2 秒防連掃
+    const STORAGE_KEY = "ai_cashier_top3_v1";
     // =========================================================================
 
-    // 商品價格設定（支援中英文 Class 名稱）
     const CATALOG = {
       '蘋果': { id: 'apple', name: '🍎 蘋果', price: 10 },
       'apple': { id: 'apple', name: '🍎 蘋果', price: 10 },
@@ -592,12 +729,17 @@
     let targetAmount = 50;
     let currentTotal = 0;
     let totalItemsCount = 0;
-    let cart = {}; // 儲存合併數量：{ apple: { name, price, qty } }
-    let timeLeft = GAME_SECONDS;
+    let cart = {};
+    let elapsedSeconds = 0;
+    let startTimeStamp = 0;
     let isPlaying = false;
     let hideMathHint = false;
     let hasPlayedOnce = false;
     let timerInterval = null;
+
+    // 暫存剛破紀錄嘅分數等待輸入名字
+    let pendingRecordTime = null;
+    let lastSavedId = null;
 
     // 鏡頭與辨識狀態
     let model = null;
@@ -607,7 +749,7 @@
     let cooldownUntil = 0;
     let lastFrameTime = performance.now();
 
-    // 內置合成收銀機「嗶」音效
+    // Web Audio API 合成音效
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     function playBeep(type = 'scan') {
       if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -648,6 +790,12 @@
     }
 
     function startGame() {
+      // 如果上一局破紀錄但未撳「登榜」就直接撳下一局，自動幫佢用預設名存檔
+      if (pendingRecordTime !== null) {
+        commitRecordToBoard('極速店長', pendingRecordTime);
+        pendingRecordTime = null;
+      }
+
       if (audioCtx.state === 'suspended') audioCtx.resume();
       document.getElementById('result-modal').classList.remove('show');
 
@@ -656,33 +804,30 @@
       }
       hasPlayedOnce = true;
 
+      // 目標金額彈跳提示動畫
+      const targetHero = document.getElementById('target-hero');
+      targetHero.classList.remove('pop');
+      void targetHero.offsetWidth;
+      targetHero.classList.add('pop');
+
       currentTotal = 0;
       totalItemsCount = 0;
       cart = {};
-      timeLeft = GAME_SECONDS;
+      elapsedSeconds = 0;
       isPlaying = true;
 
       document.getElementById('receipt-list').innerHTML = '';
       document.getElementById('detected-label').textContent = '請將生果放喺鏡頭下「嗶」一下！';
       const timerEl = document.getElementById('timer-display');
-      timerEl.textContent = `${GAME_SECONDS}s`;
-      timerEl.classList.remove('timer-urgent');
+      timerEl.textContent = '0.0s';
 
       updateDisplay();
 
       clearInterval(timerInterval);
-      const startTime = performance.now();
+      startTimeStamp = performance.now();
       timerInterval = setInterval(() => {
-        const elapsed = (performance.now() - startTime) / 1000;
-        timeLeft = Math.max(0, GAME_SECONDS - elapsed);
-        timerEl.textContent = `${Math.ceil(timeLeft)}s`;
-
-        if (timeLeft <= 10) {
-          timerEl.classList.add('timer-urgent');
-        }
-        if (timeLeft <= 0) {
-          endGame(false);
-        }
+        elapsedSeconds = (performance.now() - startTimeStamp) / 1000;
+        timerEl.textContent = `${elapsedSeconds.toFixed(1)}s`;
       }, 100);
     }
 
@@ -696,13 +841,11 @@
       const item = CATALOG[cleanKey] || CATALOG[cleanKey.toLowerCase()];
       if (!item || !isPlaying) return;
 
-      // 防止總額為 $0 時誤掃退貨卡導致負數
       if (item.price < 0 && currentTotal + item.price < 0) return;
 
       currentTotal += item.price;
       totalItemsCount++;
 
-      // 更新合併數量購物車
       if (!cart[item.id]) {
         cart[item.id] = { name: item.name, price: item.price, qty: 1 };
       } else {
@@ -715,7 +858,7 @@
 
       if (currentTotal === targetAmount) {
         playBeep('win');
-        endGame(true);
+        finishGameWin();
       } else if (currentTotal > targetAmount) {
         playBeep('over');
       } else {
@@ -731,14 +874,12 @@
       const subtotalText = subtotal >= 0 ? `$${subtotal}` : `-$${Math.abs(subtotal)}`;
 
       if (existingRow) {
-        // 已存在同款生果：直接更新「× 數量」與小計，並觸發彈跳發光動畫
         existingRow.querySelector('.row-qty').textContent = `× ${entry.qty}`;
         existingRow.querySelector('.row-subtotal').textContent = subtotalText;
         existingRow.classList.remove('bump');
         void existingRow.offsetWidth;
         existingRow.classList.add('bump');
       } else {
-        // 新掃描生果：建立大字體明細行
         const li = document.createElement('li');
         li.className = 'receipt-row';
         li.id = `row-${updatedId}`;
@@ -783,20 +924,105 @@
       }
     }
 
-    function endGame(isWin) {
+    // ================= 龍虎榜 Top 3 邏輯 =================
+    function getLeaderboard() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveLeaderboard(board) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(board));
+    }
+
+    function finishGameWin() {
       isPlaying = false;
       clearInterval(timerInterval);
-      const usedTime = (GAME_SECONDS - timeLeft).toFixed(1);
+      const finalTime = Math.max(0.1, Number(((performance.now() - startTimeStamp) / 1000).toFixed(1)));
+      document.getElementById('timer-display').textContent = `${finalTime.toFixed(1)}s`;
+      document.getElementById('modal-score-pill').textContent = `湊齊 $${targetAmount} ｜ 用時 ${finalTime.toFixed(1)} 秒`;
 
-      document.getElementById('modal-emoji').textContent = isWin ? '🏆' : '⏰';
-      document.getElementById('modal-title').textContent = isWin ? '極速收銀過關！' : '1 分鐘時間到！';
-      document.getElementById('modal-desc').innerHTML = isWin
-        ? `只用咗 <strong>${usedTime} 秒</strong> 就精準湊齊 <strong>$${targetAmount}</strong>！`
-        : `目前總額 <strong>$${currentTotal}</strong>（目標 <strong>$${targetAmount}</strong>），再挑戰一次！`;
+      const board = getLeaderboard();
+      const isTop3 = board.length < 3 || finalTime < board[board.length - 1].time;
+
+      const inputBox = document.getElementById('record-input-box');
+      const nameInput = document.getElementById('player-name-input');
+      lastSavedId = null;
+
+      if (isTop3) {
+        pendingRecordTime = finalTime;
+        inputBox.classList.add('show');
+        nameInput.value = '';
+        setTimeout(() => nameInput.focus(), 100);
+      } else {
+        pendingRecordTime = null;
+        inputBox.classList.remove('show');
+      }
+
+      renderLeaderboardUI();
       document.getElementById('result-modal').classList.add('show');
     }
 
-    // 開啟網頁自動載入 Teachable Machine 模型與實物投影機
+    function saveNewRecord() {
+      if (pendingRecordTime === null) return;
+      const rawName = document.getElementById('player-name-input').value.trim();
+      const playerName = rawName || '極速店長';
+      commitRecordToBoard(playerName, pendingRecordTime);
+      pendingRecordTime = null;
+      document.getElementById('record-input-box').classList.remove('show');
+      renderLeaderboardUI();
+    }
+
+    function commitRecordToBoard(name, time) {
+      const board = getLeaderboard();
+      const newEntry = { id: Date.now(), name, time, target: targetAmount };
+      lastSavedId = newEntry.id;
+      board.push(newEntry);
+      board.sort((a, b) => a.time - b.time);
+      saveLeaderboard(board.slice(0, 3));
+    }
+
+    function renderLeaderboardUI() {
+      const listEl = document.getElementById('leaderboard-list');
+      const board = getLeaderboard();
+      const medals = ['🥇', '🥈', '🥉'];
+
+      if (board.length === 0) {
+        listEl.innerHTML = `<li class="leader-row" style="justify-content:center; color:#64748B;">暫時未有紀錄，快啲登記做第一名店長！</li>`;
+        return;
+      }
+
+      listEl.innerHTML = board.map((entry, idx) => {
+        const isNew = entry.id === lastSavedId ? 'highlight' : '';
+        return `
+          <li class="leader-row ${isNew}">
+            <span class="leader-rank">
+              <span>${medals[idx]}</span>
+              <span>${escapeHtml(entry.name)}</span>
+            </span>
+            <span class="leader-time num">${entry.time.toFixed(1)} 秒</span>
+          </li>
+        `;
+      }).join('');
+    }
+
+    function clearLeaderboard() {
+      if (confirm('確定要清除今日龍虎榜所有紀錄嗎？')) {
+        localStorage.removeItem(STORAGE_KEY);
+        lastSavedId = null;
+        renderLeaderboardUI();
+      }
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    // ================= Teachable Machine 自動連接 =================
     async function autoInitCamera() {
       const msgEl = document.getElementById('cam-msg');
       if (!MODEL_URL || MODEL_URL.includes('YOUR_MODEL_ID')) {
