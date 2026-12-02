@@ -58,16 +58,16 @@
       letter-spacing: 1px;
     }
 
-    /* 特大醒目目標金額 */
+    /* 特大醒目目標金額（極簡高對比版） */
     .target-hero {
-      /*background: var(--amber);*/
-      color: var(--dark-slate);
-      padding: 6px 32px;
+      color: var(--amber);
+      background: rgba(245, 158, 11, 0.1); /* 10% 極淡琥珀色透底，低調得嚟好有層次 */
+      border: 2px solid rgba(245, 158, 11, 0.35);
+      padding: 6px 28px;
       border-radius: 16px;
       display: flex;
       align-items: baseline;
       gap: 12px;
-      /*box-shadow: 0 4px 16px rgba(245, 158, 11, 0.35);*/
       transition: transform 0.25s ease;
     }
 
@@ -106,22 +106,24 @@
     }
 
     .play-btn {
-      width: 60px;
-      height: 60px;
+      width: 56px;
+      height: 56px;
       border-radius: 16px;
-      border: none;
-      background: var(--dark-slate);
+      /* 微玻璃質感邊框：唔搶眼，但一眼知係粒掣！ */
+      background: rgba(255, 255, 255, 0.08);
+      border: 2px solid rgba(255, 255, 255, 0.22);
       color: var(--white);
-      font-size: 1.85rem;
+      font-size: 1.75rem;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      /*box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4);*/
-      transition: transform 0.15s ease;
+      transition: transform 0.15s ease, background-color 0.2s, border-color 0.2s;
     }
-
+    
     .play-btn:hover {
+      background: var(--emerald);
+      border-color: var(--emerald);
       transform: scale(1.06);
     }
 
@@ -613,8 +615,8 @@
     <div class="brand">🛒 AI 超市極速收銀員</div>
 
     <div class="target-hero" id="target-hero">
-      <span class="target-hero-label" style="color: var(--amber);">🎯 指定目標</span>
-      <span class="target-hero-val num" style="color: var(--amber);" id="target-display">$50</span>
+      <span class="target-hero-label">🎯 指定目標</span>
+      <span class="target-hero-val num" id="target-display">$50</span>
     </div>
 
     <div class="hud-right">
