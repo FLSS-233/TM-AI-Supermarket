@@ -60,14 +60,14 @@
 
     /* 特大醒目目標金額 */
     .target-hero {
-      background: var(--amber);
+      /*background: var(--amber);*/
       color: var(--dark-slate);
       padding: 6px 32px;
       border-radius: 16px;
       display: flex;
       align-items: baseline;
       gap: 12px;
-      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.35);
+      /*box-shadow: 0 4px 16px rgba(245, 158, 11, 0.35);*/
       transition: transform 0.25s ease;
     }
 
@@ -613,8 +613,8 @@
     <div class="brand">🛒 AI 超市極速收銀員</div>
 
     <div class="target-hero" id="target-hero">
-      <span class="target-hero-label">🎯 指定目標</span>
-      <span class="target-hero-val num" id="target-display">$50</span>
+      <span class="target-hero-label" style="color: var(--amber);">🎯 指定目標</span>
+      <span class="target-hero-val num" style="color: var(--amber);" id="target-display">$50</span>
     </div>
 
     <div class="hud-right">
